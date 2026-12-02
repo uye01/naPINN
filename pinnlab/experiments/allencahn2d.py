@@ -647,8 +647,8 @@ class AllenCahn2D(BaseExperiment):
                 fig = plt.figure(figsize=(12, 12), dpi=120)
                 plt.suptitle(f"t = {float(tval):.5f}")
 
-                # [0,0] Noisy data over whole domain
-                ax1 = plt.subplot(2, 2, 1)
+                # [1,0] Noisy data over whole domain
+                ax1 = plt.subplot(2, 2, 3)
                 im1 = ax1.imshow(
                     U_noisy.T, origin="lower", extent=extent,
                     vmin=vmin, vmax=vmax, aspect="auto"
@@ -669,8 +669,8 @@ class AllenCahn2D(BaseExperiment):
                 cbar2 = fig.colorbar(im2, ax=ax2, fraction=0.08, pad=0.04)
                 cbar2.ax.tick_params(labelsize=14)
 
-                # [1,0] Predicted solution
-                ax3 = plt.subplot(2, 2, 3)
+                # [0,0] Predicted solution
+                ax3 = plt.subplot(2, 2, 1)
                 im3 = ax3.imshow(
                     U_pred.T, origin="lower", extent=extent,
                     vmin=vmin, vmax=vmax, aspect="auto"
