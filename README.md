@@ -5,6 +5,7 @@
 [Hankyeol Kim](mailto:hankyeol@snu.ac.kr) and Pilsung Kang · Department of Industrial Engineering, Seoul National University
 
 [![arXiv](https://img.shields.io/badge/arXiv-2602.02547-b31b1b.svg)](https://arxiv.org/abs/2602.02547)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
 
 <p align="center">
   <img src="./assets/framework.png" width="100%" alt="The naPINN framework">
@@ -94,6 +95,20 @@ At 10% / 15% corrupted rows, the gate excludes 98.99% / 99.23% of the injected g
 </p>
 
 **Left.** The learned residual density starts as a smooth fit and resolves the asymmetric injected mixture as the field improves. **Right.** The trained gate on Allen–Cahn at 10% corruption is a sharp inclusion decision: it rejects 2,209 of 2,250 corrupted measurements (98.2%) and 152 of 20,250 clean ones (0.75%). Corruption labels are used only for this diagnosis, never for training.
+
+<p align="center">
+  <img src="./assets/gate_params.png" width="60%" alt="Gate cutoff and steepness during joint training">
+</p>
+
+The two gate parameters over the joint phase on the λ–ω benchmark, at three corruption levels. The cutoff $\tau$ settles within a few thousand updates, at a lower value the heavier the corruption. This is the adaptivity a fixed threshold lacks. The steepness $a$ keeps rising, so the gate sharpens from a soft weighting into a near-hard inclusion decision as the residual density becomes more reliable.
+
+### Choosing the rejection cost
+
+<p align="center">
+  <img src="./assets/rej_cost.png" width="60%" alt="Sensitivity to the rejection cost">
+</p>
+
+Held-out rMAE and rMSE against $\lambda_{\mathrm{rej}}$ on Allen–Cahn at 15% outliers. Accuracy is insensitive between 0.1 and 0.8, so the default of 0.5 needs no tuning. The failure is one-sided: from 0.9 upward, excluding a measurement costs so much that the gate stops rejecting outliers at all. Removing the term altogether ($\lambda_{\mathrm{rej}} = 0$, not plotted) also degrades accuracy.
 
 ### Is this just outlier screening?
 
@@ -189,6 +204,33 @@ python -m scripts.rebuttal.run_synthetic \
 - `--method` takes `napinn`, `mse`, `lad`, `orpinn_q19`, `orpinn_q29`, `pinn_ebm`, `napinn_lad`, `napinn_q29`, `quantile` or `threshold`.
 - Each run writes `metrics.json` with field rMAE / rMSE, the coefficient error and gate diagnostics.
 
+**Reproduce the simulated comparison.** The queue runs 162 jobs: three benchmarks × six methods (`napinn`, `pinn_ebm`, `lad`, `orpinn_q29`, `mse`, `orpinn_q19`) × outlier ratios 5 / 10 / 15% × seeds 40–42. Finished runs are skipped on restart; delete the directory of a run that was interrupted midway, since the runner refuses to overwrite a partial one.
+
+```bash
+# 1. Train. Use --num-shards N with --shard-index 0..N-1 to spread the jobs over N GPUs.
+python -m scripts.rebuttal.run_synthetic_queue \
+  --gpu 0 --shard-index 0 --num-shards 1 \
+  --output-root outputs/synthetic
+
+# 2. Aggregate mean and standard deviation over seeds for every benchmark, method and ratio.
+python -m analysis.aggregate_rebuttal_synthetic \
+  --input-root outputs/synthetic \
+  --output-json outputs/synthetic/summary.json \
+  --output-csv outputs/synthetic/summary.csv
+```
+
+`summary.csv` has one row per benchmark, method and outlier ratio, with `field_rMAE_mean`, `field_rMSE_mean`, `pde_parameter_absolute_error_mean` and the gate's rejection rates. This queue produces the naPINN row of the main table. The fixed-loss rows come from the equal-elapsed-time variant, `scripts/rebuttal/run_synthetic_wallclock_queue.py`, which first measures naPINN's wall clock on a reserved GPU and then gives each baseline the same number of seconds. The queue runs PINN-EBM at $w_{\mathrm{PDE}} = 1$, whereas the table reports it from a separate campaign in which its PDE weight was swept over {1, 10, 50} (`scripts/rebuttal/run_synthetic_pinn_ebm_weight_queue.py`), so its values from this queue will not match the table.
+
+**Compute.** Measured on a single NVIDIA RTX A6000 at 15% corruption:
+
+| Benchmark | PINN (s / update) | naPINN (s / update) | naPINN, full run |
+| --- | :---: | :---: | :---: |
+| Allen–Cahn | 0.0356 | 0.0397 | 1,265 s |
+| Burgers | 0.0423 | 0.0478 | 1,201 s |
+| λ–ω | 0.0458 | 0.0472 | 1,308 s |
+
+A full naPINN run therefore takes 20–22 minutes on a reserved GPU, including the one-off estimator initialisation of 46–49 s.
+
 **Real PIV.** `scripts/rebuttal/prepare_realpdebench_cylinder.py` extracts the PIV window from the RealPDEBench release (CC BY-NC 4.0), and `scripts/rebuttal/run_realpdebench.py` trains on it with the method configs in `configs/experiment/realpdebench_cylinder_*.yaml`.
 
 ## Repository layout
@@ -201,6 +243,10 @@ python -m scripts.rebuttal.run_synthetic \
 | `analysis/` | Aggregation, checkpoint evaluation and figure scripts |
 | `tests/` | Tests for the runners and aggregation |
 | `assets/` | Figures and videos shown on this page |
+
+## License
+
+The code is released under the [MIT License](./LICENSE). The RealPDEBench measurements are not part of this repository and remain under their own CC BY-NC 4.0 licence.
 
 ## Citation
 
