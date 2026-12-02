@@ -1,0 +1,13 @@
+/analysis/results/runs/
+/outputs/*
+!/outputs/README.md
+.env
+wandb/
+.ipynb
+.gitignore
+__pycache__/
+.npz
+simulation_result/
+figures/
+*.pyc
+.pytest_cache/

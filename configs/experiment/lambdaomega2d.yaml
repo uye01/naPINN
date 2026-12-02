@@ -1,0 +1,117 @@
+# simuation run: scripts/simulation/lambdaomega.sh
+# experiment(back): scripts/mlp/lambdaomega2d.sh
+# experiment(fore): scripts/mlp/z_lambdaomega2d_fore.sh
+# bpinn exp (back): scripts/bpinn/lambdaomega2d.sh
+# bpinn exp (fore): scripts/bpinn/z_lambdaomega2d_fore.sh
+
+domain:
+  x: [-10.0, 10.0]
+  y: [-10.0, 10.0]
+  burn_in_time: 0.0
+  record_time: 10.0
+
+pde:
+  learn_params: true # true / false
+  # True values used for simulation: beta=1.0, d_u=1.0, d_v=1.0
+  # Initial guess for training:
+  init_beta: 0.0  
+  d_u: 1.0        # Fixed diffusion
+  d_v: 1.0        # Fixed diffusion
+  beta: 1.0       # Used for simulation generation only
+
+# simulation
+simulation_tag: "LambdaOmega_Spiral_2"
+sim_description: "Spiral waves, fixed grid measurement"
+dir_path: "pinnlab/simulation/simulation_result/"
+
+collocation_points:
+  nx: 100
+  ny: 100
+  dt: 0.1
+
+simulation_points: # for solving (finite difference needs finer grid)
+  nx: 120
+  ny: 120
+  dt: 0.002
+  every: 20  # Save every 20 steps
+
+measurement:
+  measure_kind: fixed_grid # random / fixed_random / fixed_grid
+  n_measurement: 5000 # for random
+  n_sensors: 200      # for fixed_random
+  sensor_nx: 15       # for fixed_grid (15x15 = 225 sensors)
+  sensor_ny: 15
+
+### --- experiment --- ###
+
+# experiment(back) run: scripts/mlp/lambdaomega2d.sh
+# experiment(fore) run: scripts/mlp/z_lambdaomega2d_fore.sh
+
+tag: thres_train_c3
+exp_description:
+device: "cuda:2"
+wandb_project: naPINN_rebuttal
+
+batch:
+  n_f: 10000 # Higher collocation needed for large domain
+
+noise:
+  enabled: true
+  batch_size: 2000
+  kind: 4G
+  par_list: [[-9.0, 2],[-0.3,4],[2.7,0.6],[8.5,1]]
+  # par_list: [[-8.0, 2],[0.7,4],[3.7,0.6],[9.5,1]]
+  scale: 0.1 # Not used if relative_scale is set
+  # relative_scale: 0.05  # 5% relative noise
+  # floor_scale: 0.01     # Noise floor
+
+  extra_noise:
+    enabled: true
+    kind: std  # 'std' or 'mean_level'
+    n_points: 8450 # 2800 5700 8450
+    scale_min: 3.0
+    scale_max: 10.0
+
+# phase
+phase:
+  enabled: true # true / false
+  phase1_epochs: 5000
+  phase2_epochs: 25000
+
+ebm:
+  enabled: false
+  density_estimator: kde # "ebm" | "gmm" | "kde"
+  std_mode: ema          # "ema" (running EMA std) | "batch" (per-batch std)
+  momentum: 0.05         # EMA momentum (only used when std_mode: ema)
+  hidden_dim: 32
+  depth: 4
+  num_grid: 512
+  lr: 1.0e-3
+  init_train_epochs: 0 # 0 / 5000
+
+data_loss:
+  kind: mse # mse, L1, q_gaussian
+  # q-Gaussian settings
+  q: 1.9
+  beta: null
+
+data_loss_balancer:
+  use_loss_balancer: true # true / false
+  kind: threshold
+  init_threshold: 1.0  # Initial tau (in units of scaled residual std)
+  init_steepness: 10.0 # Initial sigmoid steepness (for gated
+  rejection_cost: 0.5 
+
+# Model I/O
+in_features: 3   # (x,y,t)
+out_features: 2  # (u,v)
+
+video:
+  enabled: true
+  fps: 20
+  every: 30000
+  grid: # not used, actually
+    nx: 120
+    ny: 120
+    nt: 120
+  format: mp4
