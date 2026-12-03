@@ -2,7 +2,9 @@
 
 **Recovering physics from corrupted measurements**
 
-[Hankyeol Kim](mailto:hankyeol@snu.ac.kr) and Pilsung Kang · Department of Industrial Engineering, Seoul National University
+[Hankyeol Kim](https://uye01.github.io/) and Pilsung Kang<sup>†</sup> · Department of Industrial Engineering, Seoul National University
+
+<sup>†</sup> Corresponding author
 
 [![arXiv](https://img.shields.io/badge/arXiv-2602.02547-b31b1b.svg)](https://arxiv.org/abs/2602.02547)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
@@ -55,14 +57,14 @@ Held-out field rMAE, lower is better, mean over seeds 40–42. Simulated benchma
 | --- | :---: | :---: | :---: | :---: | :---: |
 | *Fixed data loss* | | | | | |
 | PINN (MSE) | 0.860 | 0.577 | 0.427 | 0.406 | 0.574 |
-| B-PINN, mean-field VI † | 0.885 | 0.592 | 0.490 | — | — |
+| B-PINN, mean-field VI * | 0.885 | 0.592 | 0.490 | — | — |
 | LAD-PINN | 0.357 | 0.244 | 0.198 | 0.246 | 0.270 |
 | OrPINN (q = 2.9) | 0.285 | 0.190 | 0.137 | 0.214 | 0.231 |
 | *Learned residual density* | | | | | |
 | PINN-EBM | 0.153 | **0.077** | 0.082 | 0.224 | 0.336 |
 | **naPINN (ours)** | **0.092** | 0.082 | **0.071** | **0.155** | **0.160** |
 
-† From the earlier ten-trial runs; not run on PIV.
+\* From the earlier ten-trial runs; not run on PIV.
 
 The fixed-loss baselines on the simulated benchmarks were additionally given naPINN's full elapsed time, which buys them 37,561–53,494 updates instead of 30,000, so the compute control favours them.
 
