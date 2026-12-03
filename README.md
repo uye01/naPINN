@@ -2,7 +2,7 @@
 
 **Recovering physics from corrupted measurements**
 
-[Hankyeol Kim](https://uye01.github.io/) and Pilsung Kang<sup>†</sup> · Department of Industrial Engineering, Seoul National University
+[Hankyeol Kim](https://uye01.github.io/) and [Pilsung Kang](https://dsba.snu.ac.kr/professor/)<sup>†</sup> · Department of Industrial Engineering, Seoul National University
 
 [![arXiv](https://img.shields.io/badge/arXiv-2602.02547-b31b1b.svg)](https://arxiv.org/abs/2602.02547)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
